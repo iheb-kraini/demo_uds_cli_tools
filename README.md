@@ -27,6 +27,15 @@ uv run demo-uds-tools
 The tool connects to `vcan0` with TX ID `0x7E0` and RX ID `0x7E8`, then starts
 an interactive `cli>` prompt.
 
+## Architecture
+
+Command handlers call a UDS client, which talks to an abstract transport. The
+SocketCAN and ISO-TP details live only in the transport adapter, so the UDS
+logic can be moved to another device by replacing the transport.
+
+See [docs/architecture.md](docs/architecture.md) for the layer responsibilities,
+the message-boundary contract, and a porting example.
+
 ## Commands
 
 | Command | Description |
@@ -77,7 +86,7 @@ uv run pytest --collect-only
 - `src/transport/` — SocketCAN/ISO-TP transport
 - `src/uds/` — UDS client, constants, and NRC errors
 - `tests/` — integration tests against the simulated ECU
-- `docs/` — simulator setup notes
+- `docs/` — architecture and simulator setup notes
 
 ## License
 
