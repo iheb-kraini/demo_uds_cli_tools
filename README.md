@@ -1,3 +1,84 @@
 # demo-uds-tools
 
-UDS diagnostic tool for SocketCAN.
+A small interactive UDS (Unified Diagnostic Services) client for Linux
+SocketCAN. It talks ISO-TP to a simulated ECU using
+[`python-can`](https://pypi.org/project/python-can/) and
+[`can-isotp`](https://pypi.org/project/can-isotp/).
+
+## Requirements
+
+- Linux with SocketCAN support
+- Python 3.12+
+- [uv](https://docs.astral.sh/uv/)
+- A simulated ECU on `vcan0` (see [docs/setup.md](docs/setup.md))
+
+## Setup
+
+```sh
+uv sync
+```
+
+## Run
+
+```sh
+uv run demo-uds-tools
+```
+
+The tool connects to `vcan0` with TX ID `0x7E0` and RX ID `0x7E8`, then starts
+an interactive `cli>` prompt.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `help` | Show available commands |
+| `exit` | Exit the tool |
+| `reset hard` | Hard-reset the ECU |
+| `reset soft` | Soft-reset the ECU |
+| `vin` | Read the VIN (DID `0xF190`) |
+| `listDtc` | List DTCs matching status mask `0x09` |
+| `clearDtc` | Clear all DTCs |
+| `session default` | Enter the default session |
+| `session programming` | Enter the programming session |
+| `session extended` | Enter the extended session |
+| `security 0x01` | Unlock security level 1 |
+| `security 0x11` | Unlock security level 0x11 |
+
+Security levels `0x01` and `0x11` have simulator-specific key functions.
+
+## Tests
+
+The tests are integration tests against a live godocan simulator on `vcan0`.
+Start the simulator first using [docs/setup.md](docs/setup.md), then run:
+
+```sh
+uv run pytest
+```
+
+Run a single test with:
+
+```sh
+uv run pytest tests/test_uds.py::test_read_plain_dids
+```
+
+The suite mutates ECU state and is order-sensitive; run the whole file rather
+than isolated tests. It is also slow in places (S3 timeout and security
+lockout). Collection works without hardware:
+
+```sh
+uv run pytest --collect-only
+```
+
+## Project layout
+
+- `src/demo_uds_tools/` — console entrypoint and REPL loop
+- `src/cli/` — parser, dispatcher, and command registry
+- `src/commands/` — individual command handlers
+- `src/transport/` — SocketCAN/ISO-TP transport
+- `src/uds/` — UDS client, constants, and NRC errors
+- `tests/` — integration tests against the simulated ECU
+- `docs/` — simulator setup notes
+
+## License
+
+MIT
