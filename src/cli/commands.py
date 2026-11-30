@@ -15,20 +15,22 @@ class Command:
     description: str
 
 commandsMap: dict[str, Command] = {
-    "exit":     Command(exitHandler,       "exit the tool"),
-    "reset":    Command(hardResetHandler,  "hard reset the ECU"),
-    "vin":      Command(readVin,           "read the VIN (DID 0xF190)"),
-    "listDtc":  Command(readDTCHandler,    "list DTCs matching status mask 0x09"),
-    "clearDtc": Command(clearDtcHandler,   "clear all DTCs"),
-    "session":  Command(sessionHandler,    "session <default|programming|extended>"),
-    "security": Command(securityHandler,   "security <level>  e.g. 0x01 or 0x11"),
+    "exit":     Command(exitHandler,       ""),
+    "reset":    Command(hardResetHandler,  "<hard|soft>"),
+    "vin":      Command(readVin,           ""),
+    "listDtc":  Command(readDTCHandler,    ""),
+    "clearDtc": Command(clearDtcHandler,   ""),
+    "session":  Command(sessionHandler,    "<default|programming|extended>"),
+    "security": Command(securityHandler,   "<level>  e.g. 0x01 or 0x11"),
 }
 
 
 def helpHandler(uds: Uds, args: list[str]) -> str:
     width = max(len(name) for name in commandsMap)
-    return "\n".join(
-        f"  {name:<{width}}  {cmd.description}" for name, cmd in commandsMap.items()
-    )
+    lines = []
+    for name, cmd in commandsMap.items():
+        suffix = f" {cmd.description}" if cmd.description else ""
+        lines.append(f"  {name:<{width}}{suffix}".rstrip())
+    return "\n".join(lines)
 
-commandsMap["help"] = Command(helpHandler, "show this list")
+commandsMap["help"] = Command(helpHandler, "")
