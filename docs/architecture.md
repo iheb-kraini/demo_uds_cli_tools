@@ -83,12 +83,12 @@ release its resources in `close()`.
 
 ### SocketCAN / ISO-TP adapter
 
-`src/transport/CanTP.py` is the only layer that knows about SocketCAN and
+`src/transport/CanTP.py` is the only layer that knows about CAN interfaces and
 ISO-TP. It combines two lower-level concerns into one `Transport`:
 
-- `python-can` provides the SocketCAN bus on `vcan0`
+- `python-can` provides the bus, interface, bitrate, and backend options
 - `can-isotp` provides the ISO-TP stack, including segmentation, reassembly,
-  flow control, and the TX/RX diagnostic IDs (`0x7E0` / `0x7E8`)
+  flow control, addressing, padding, and the TX/RX diagnostic IDs
 
 Classic CAN frames carry only a small amount of data, while a UDS response can
 be much longer. ISO-TP splits a long message into CAN frames and reassembles the
@@ -97,15 +97,27 @@ ISO-TP PCI bytes or individual CAN frames.
 
 This boundary is visible in the imports: only `src/transport/CanTP.py` imports
 `can` and `isotp`. `src/uds/Uds.py` imports the abstract transport and UDS
-modules only.
+modules only. Configuration is loaded as plain TOML data without importing
+either library.
 
 ### Entrypoint
 
-`src/demo_uds_tools/__init__.py` performs the wiring:
+`src/demo_uds_tools/__init__.py` loads the configuration and performs the
+wiring:
 
 ```python
-transporter = CanTransporter()
-uds = Uds(transporter, 2.0)
+config = load_config()
+transporter = CanTransporter(
+    channel=config.can.channel,
+    txid=config.isotp.txid,
+    rxid=config.isotp.rxid,
+    interface=config.can.interface,
+    bitrate=config.can.bitrate,
+    addressing_mode=config.isotp.addressing_mode,
+    tx_padding=config.isotp.tx_padding,
+    bus_options=config.can.options,
+)
+uds = Uds(transporter, config.uds.timeout)
 ```
 
 It chooses the concrete transport and injects it into the UDS client. The
@@ -175,8 +187,8 @@ The abstraction is intentionally focused:
   transport cannot simply expose raw CAN frames without handling segmentation.
 - `Uds` still owns UDS-level concerns such as timeouts, negative response
   codes, sessions, security access, and tester-present timing.
-- `CanTransporter` still owns link-level concerns such as `vcan0`, the default
-  `0x7E0` / `0x7E8` IDs, and ISO-TP 11-bit normal addressing.
+- `CanTransporter` still owns link-level concerns such as the CAN interface,
+  channel, bitrate, diagnostic IDs, ISO-TP addressing, and padding.
 - This is a small demonstration client, not a complete ISO 14229 stack.
 
 Those boundaries are deliberate: protocol logic stays in `uds`, device details

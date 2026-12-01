@@ -1,0 +1,35 @@
+# Copy this file to uds.toml and edit it for your device.
+
+[can]
+# Use "socketcan" for both real and virtual Linux CAN interfaces.
+interface = "socketcan"
+channel = "vcan0"
+
+# SocketCAN bitrate is configured by the operating system, not by this tool:
+#   sudo ip link set can0 up type can bitrate 500000
+#
+# For backends that accept bitrate directly, uncomment:
+# bitrate = 500000
+
+[can.options]
+# Backend-specific python-can options are forwarded to can.Bus.
+#
+# Remote socketcand example:
+#   [can] interface = "socketcand", channel = "can0"
+# host = "127.0.0.1"
+# port = 29536
+#
+# CAN FD-capable backend example:
+# fd = true
+
+[isotp]
+txid = 0x7E0
+rxid = 0x7E8
+addressing_mode = "Normal_11bits"
+
+# Optional padding byte for outgoing ISO-TP frames, from 0x00 to 0xFF.
+# Omit this key to leave padding disabled.
+# tx_padding = 0xCC
+
+[uds]
+timeout = 2.0
