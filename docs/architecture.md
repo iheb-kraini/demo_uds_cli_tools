@@ -38,6 +38,8 @@ user command into calls on the `Uds` object, for example:
 - `readVin` calls `uds.readDid(Did.VIN)`
 - `switchSessionHandler` calls `uds.session(...)`
 - `securityLevelHandler` calls `uds.unlock(...)`
+- `readDTCHandler` uses `src/uds/dtc.py` to decode standard DTC codes and
+  active/saved state
 
 Handlers do not know whether the request travels over CAN, Ethernet, or a test
 stub. They only depend on the UDS client.

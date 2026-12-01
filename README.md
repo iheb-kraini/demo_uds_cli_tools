@@ -103,13 +103,18 @@ the message-boundary contract, and a porting example.
 | `reset hard` | Hard-reset the ECU |
 | `reset soft` | Soft-reset the ECU |
 | `vin` | Read the VIN (DID `0xF190`) |
-| `listDtc` | List DTCs matching status mask `0x09` |
+| `listDtc` | List DTCs with standard code, description, and active/saved state |
 | `clearDtc` | Clear all DTCs |
 | `session default` | Enter the default session |
 | `session programming` | Enter the programming session |
 | `session extended` | Enter the extended session |
 | `security 0x01` | Unlock security level 1 |
 | `security 0x11` | Unlock security level 0x11 |
+
+`listDtc` reads DTCs matching status mask `0x09`, then decodes common SAE J2012
+codes into readable `P/C/B/U` values and descriptions. Codes without a built-in
+description are shown as raw `0x......` values. The status suffix is `a` for
+active, `s` for saved, and `sa` for both; it is omitted when neither applies.
 
 Security levels `0x01` and `0x11` have simulator-specific key functions.
 
